@@ -1,0 +1,25 @@
+services:
+  api:
+    build:
+      context: ../src/backend
+      dockerfile: ../../docker/Dockerfile.api
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ../src/frontend
+      dockerfile: ../../docker/Dockerfile.frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
